@@ -1,0 +1,37 @@
+fields:
+  - key: name
+    label: 姓名
+    required: true
+  - key: ethnicity
+    label: 民族
+    required: true
+  - key: hukou
+    label: 户籍
+    required: true
+  - key: phone
+    label: 手机号
+    required: true
+  - key: gender
+    label: 性别
+    required: true
+  - key: height
+    label: 身高
+    required: true
+  - key: weight
+    label: 体重
+    required: true
+  - key: age
+    label: 年龄
+    required: true
+  - key: tattoo_criminal
+    label: 有无纹身案底
+    required: true
+  - key: id_card
+    label: 身份证号
+    required: true
+  - key: interview_time
+    label: 预计面试时间
+    required: true
+  - key: line_station
+    label: 住宿/线路站点
+    required: true
