@@ -2,37 +2,37 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import streamlit as st
-from dotenv import load_dotenv
 
 from app.agent import generate_reply, make_client, post_process_reply
 from app.extractor import extract_by_llm, extract_by_rules, merge_fields, missing_fields
 from app.knowledge import format_job_facts
+from app.llm_settings import get_llm_config, llm_is_configured
 from app.scenario import Scenario, list_scenarios, load_scenario, scenario_label
 from app.state import Session, update_session
 from app.summary import build_summary
 
-load_dotenv()
-
-DEFAULT_API_KEY = os.getenv("OPENAI_API_KEY", "")
-DEFAULT_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+_LLM_MISSING_MSG = (
+    "未配置 LLM：请在 Streamlit Secrets（TOML）或本机 `.env` 中设置 `OPENAI_API_KEY`。"
+)
 
 
-def render_llm_config() -> tuple[str, str, str]:
-    api_key = st.text_input("API Key", value=DEFAULT_API_KEY, type="password", key="llm_api_key")
-    base_url = st.text_input("Base URL", value=DEFAULT_BASE_URL, key="llm_base_url")
-    model = st.text_input("Model", value=DEFAULT_MODEL, key="llm_model")
+def render_llm_status() -> tuple[str, str, str]:
+    """从 Secrets / .env 加载配置，界面不展示 Key。"""
+    api_key, base_url, model = get_llm_config()
+    if not llm_is_configured():
+        st.error(_LLM_MISSING_MSG)
+    else:
+        st.caption(f"模型：{model}")
     return api_key, base_url, model
 
 
 def render_scenario_selector(key: str = "scenario_id") -> str:
     scenarios = list_scenarios()
     if not scenarios:
-        st.error("暂无业务场景，请先在「场景导入」页创建。")
+        st.error("暂无业务场景，请在 Cursor Agent 中导入场景配置。")
         st.stop()
 
     labels = {sid: scenario_label(sid) for sid in scenarios}
@@ -106,7 +106,7 @@ def process_user_message(
     action_hint = update_session(scenario, session, user_text, missing)
 
     if not api_key:
-        return "请先在侧边栏配置 LLM API Key。"
+        return _LLM_MISSING_MSG
 
     client = make_client(api_key, base_url or None)
     reply = generate_reply(

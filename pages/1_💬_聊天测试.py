@@ -7,7 +7,7 @@ from app.ui.common import (
     get_scenario_chat,
     process_user_message,
     render_chat_sidebar,
-    render_llm_config,
+    render_llm_status,
     render_scenario_selector,
 )
 
@@ -17,8 +17,8 @@ st.title("聊天测试")
 st.caption("切换不同业务场景即可更换聊天角色；参考对话仅供 LLM 学习语气，回复会结合上下文重新生成。")
 
 with st.sidebar:
-    st.header("LLM 配置")
-    api_key, base_url, model = render_llm_config()
+    st.header("LLM")
+    api_key, base_url, model = render_llm_status()
     st.divider()
     scenario_id = render_scenario_selector()
     scenario = load_scenario(scenario_id)
